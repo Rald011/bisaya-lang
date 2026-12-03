@@ -24,6 +24,10 @@ button{margin:8px 0;padding:12px;background:var(--accent);color:#fff;
 button:disabled{opacity:.5}
 pre{min-height:80px;padding:10px;margin:0;white-space:pre-wrap;
   font-family:ui-monospace,monospace;overflow-x:auto}
+pre.err{border-color:#dc2626;background:#fef2f2;color:#991b1b}
+@media (prefers-color-scheme:dark){
+  pre.err{background:#2a1416;color:#fca5a5;border-color:#7f1d1d}
+}
 </style>
 </head>
 <body>
@@ -103,6 +107,11 @@ var RUNNER = [
   "    return chr(10).join(out)"
 ].join("\n");
 
+function showOutput(text) {
+  outEl.textContent = text;
+  outEl.classList.toggle("err", text.startsWith("Sayop"));
+}
+
 async function init() {
   try {
     py = await loadPyodide();
@@ -116,17 +125,26 @@ async function init() {
     py.runPython(RUNNER);
     runBtn.disabled = false;
     runBtn.textContent = "Padagana";
-    outEl.textContent = "Andam na. Pindota ang Padagana.";
+    showOutput("Andam na. Pindota ang Padagana.");
   } catch (e) {
-    outEl.textContent = "Sayop sa pag-load: " + e;
+    showOutput("Sayop sa pag-load: " + e);
   }
 }
 
-runBtn.addEventListener("click", function () {
-  var run = py.globals.get("run_bisaya");
-  var result = run(codeEl.value);
-  run.destroy();
-  outEl.textContent = result || "(walay output)";
+function run() {
+  if (!py) return;
+  var fn = py.globals.get("run_bisaya");
+  var result = fn(codeEl.value);
+  fn.destroy();
+  showOutput(result || "(walay output)");
+}
+
+runBtn.addEventListener("click", run);
+codeEl.addEventListener("keydown", function (e) {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    run();
+  }
 });
 
 init();
