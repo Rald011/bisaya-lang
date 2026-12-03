@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from .lexer import tokenize
 
 
@@ -11,61 +11,73 @@ class ParseError(Exception):
 @dataclass
 class Literal:
     value: object
+    line: int = field(default=0, compare=False)
 
 @dataclass
 class Var:
     name: str
+    line: int = field(default=0, compare=False)
 
 @dataclass
 class Unary:
     op: str
     operand: object
+    line: int = field(default=0, compare=False)
 
 @dataclass
 class Binary:
     op: str
     left: object
     right: object
+    line: int = field(default=0, compare=False)
 
 @dataclass
 class Call:
     func: object
     args: list
+    line: int = field(default=0, compare=False)
 
 @dataclass
 class Let:
     name: str
     value: object
+    line: int = field(default=0, compare=False)
 
 @dataclass
 class Assign:
     name: str
     value: object
+    line: int = field(default=0, compare=False)
 
 @dataclass
 class ExprStmt:
     expr: object
+    line: int = field(default=0, compare=False)
 
 @dataclass
 class If:
     cond: object
     then: list
     otherwise: list
+    line: int = field(default=0, compare=False)
 
 @dataclass
 class While:
     cond: object
     body: list
+    line: int = field(default=0, compare=False)
 
 @dataclass
 class Func:
     name: str
     params: list
     body: list
+    line: int = field(default=0, compare=False)
 
 @dataclass
 class Return:
     value: object
+    line: int = field(default=0, compare=False)
 
 
 class Parser:
@@ -113,18 +125,21 @@ class Parser:
         return body
 
     def statement(self):
-        if self.match("HIMO"):
+        tok = self.match("HIMO")
+        if tok:
             name = self.expect("NAME", "kinahanglan ug ngalan human sa 'himo'").value
             self.expect("=", "kinahanglan ang '='")
             value = self.expression()
             self.end()
-            return Let(name, value)
+            return Let(name, value, tok.line)
         if self.check("KUNG"):
             return self.if_stmt()
-        if self.match("SAMTANG"):
+        tok = self.match("SAMTANG")
+        if tok:
             cond = self.expression()
-            return While(cond, self.block())
-        if self.match("BUHAT"):
+            return While(cond, self.block(), tok.line)
+        tok = self.match("BUHAT")
+        if tok:
             name = self.expect("NAME", "kinahanglan ug ngalan sa function").value
             self.expect("(", "kinahanglan ang '('")
             params = []
@@ -133,29 +148,30 @@ class Parser:
                 while self.match(","):
                     params.append(self.expect("NAME", "kinahanglan ug parameter").value)
             self.expect(")", "kinahanglan ang ')'")
-            return Func(name, params, self.block())
-        if self.match("IBALIK"):
+            return Func(name, params, self.block(), tok.line)
+        tok = self.match("IBALIK")
+        if tok:
             value = None if self.check("NEWLINE") else self.expression()
             self.end()
-            return Return(value)
+            return Return(value, tok.line)
         if self.check("NAME") and self.t[self.i + 1].type == "=":
-            name = self.advance().value
+            name_tok = self.advance()
             self.advance()
             value = self.expression()
             self.end()
-            return Assign(name, value)
+            return Assign(name_tok.value, value, name_tok.line)
         expr = self.expression()
         self.end()
-        return ExprStmt(expr)
+        return ExprStmt(expr, expr.line)
 
     def if_stmt(self):
-        self.advance()
+        tok = self.advance()
         cond = self.expression()
         then = self.block()
         other = []
         if self.match("KUNG_DILI"):
             other = [self.if_stmt()] if self.check("KUNG") else self.block()
-        return If(cond, then, other)
+        return If(cond, then, other, tok.line)
 
     def expression(self):
         return self.logic_or()
@@ -163,8 +179,8 @@ class Parser:
     def binary(self, sub, ops):
         left = sub()
         while self.check(*ops):
-            op = self.advance().type
-            left = Binary(op, left, sub())
+            tok = self.advance()
+            left = Binary(tok.type, left, sub(), tok.line)
         return left
 
     def logic_or(self):
@@ -174,8 +190,9 @@ class Parser:
         return self.binary(self.not_, ("UG",))
 
     def not_(self):
-        if self.match("DILI"):
-            return Unary("dili", self.not_())
+        tok = self.match("DILI")
+        if tok:
+            return Unary("dili", self.not_(), tok.line)
         return self.comparison()
 
     def comparison(self):
@@ -188,11 +205,13 @@ class Parser:
         return self.binary(self.unary, ("*", "/", "%"))
 
     def unary(self):
-        if self.match("-"):
-            return Unary("-", self.unary())
+        tok = self.match("-")
+        if tok:
+            return Unary("-", self.unary(), tok.line)
         return self.call()
 
     def call(self):
+        line = self.cur.line
         expr = self.primary()
         while self.match("("):
             args = []
@@ -201,20 +220,20 @@ class Parser:
                 while self.match(","):
                     args.append(self.expression())
             self.expect(")", "kinahanglan ang ')'")
-            expr = Call(expr, args)
+            expr = Call(expr, args, line)
         return expr
 
     def primary(self):
         tok = self.cur
         if tok.type in ("NUMBER", "STRING"):
             self.advance()
-            return Literal(tok.value)
+            return Literal(tok.value, tok.line)
         if tok.type in ("TINUOD", "BAKAK"):
             self.advance()
-            return Literal(tok.type == "TINUOD")
+            return Literal(tok.type == "TINUOD", tok.line)
         if tok.type == "NAME":
             self.advance()
-            return Var(tok.value)
+            return Var(tok.value, tok.line)
         if self.match("("):
             expr = self.expression()
             self.expect(")", "kinahanglan ang ')'")

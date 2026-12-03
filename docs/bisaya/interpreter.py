@@ -4,13 +4,21 @@ from .parser import (parse, Literal, Var, Unary, Binary, Call, Let, Assign,
 
 
 class BisayaError(Exception):
-    def __init__(self, msg):
-        super().__init__(f"Sayop: {msg}")
+    def __init__(self, msg, line=None):
+        self.msg = msg
+        self.line = line
+        super().__init__(msg)
+
+    def __str__(self):
+        if self.line is None:
+            return f"Sayop: {self.msg}"
+        return f"Sayop sa linya {self.line}: {self.msg}"
 
 
 class ReturnSignal(Exception):
-    def __init__(self, value):
+    def __init__(self, value, line=None):
         self.value = value
+        self.line = line
 
 
 class Environment:
@@ -96,8 +104,8 @@ class Interpreter:
     def run(self, source):
         try:
             self.exec_block(parse(source), self.globals)
-        except ReturnSignal:
-            raise BisayaError("ang 'ibalik' sulod ra sa function")
+        except ReturnSignal as r:
+            raise BisayaError("ang 'ibalik' sulod ra sa function", r.line)
         except RecursionError:
             raise BisayaError("sobra ka lawom ang recursion")
 
@@ -106,6 +114,14 @@ class Interpreter:
             self.exec(s, env)
 
     def exec(self, node, env):
+        try:
+            self.exec_node(node, env)
+        except BisayaError as e:
+            if e.line is None:
+                e.line = node.line
+            raise
+
+    def exec_node(self, node, env):
         if isinstance(node, Let):
             env.define(node.name, self.eval(node.value, env))
         elif isinstance(node, Assign):
@@ -124,11 +140,19 @@ class Interpreter:
             env.define(node.name, Function(node.name, node.params, node.body, env))
         elif isinstance(node, Return):
             value = None if node.value is None else self.eval(node.value, env)
-            raise ReturnSignal(value)
+            raise ReturnSignal(value, node.line)
         else:
             raise BisayaError("wala masabti nga statement")
 
     def eval(self, node, env):
+        try:
+            return self.eval_node(node, env)
+        except BisayaError as e:
+            if e.line is None:
+                e.line = node.line
+            raise
+
+    def eval_node(self, node, env):
         if isinstance(node, Literal):
             return node.value
         if isinstance(node, Var):

@@ -101,3 +101,21 @@ def test_wrong_arg_count():
 def test_call_non_function():
     with pytest.raises(BisayaError):
         run("himo x = 1\nx()")
+
+
+def test_error_reports_source_line():
+    with pytest.raises(BisayaError) as e:
+        run("himo x = 1\nisulat(x + wala_ni)")
+    assert str(e.value) == "Sayop sa linya 2: wala nahibaw-i ang 'wala_ni'"
+
+
+def test_error_line_inside_block():
+    with pytest.raises(BisayaError) as e:
+        run('himo x = 1\nkung tinuod:\n    isulat(x / 0)')
+    assert str(e.value) == "Sayop sa linya 3: dili puwede ang pagbahin sa zero"
+
+
+def test_error_line_inside_function():
+    with pytest.raises(BisayaError) as e:
+        run("buhat f():\n    ibalik 1 / 0\nf()")
+    assert str(e.value) == "Sayop sa linya 2: dili puwede ang pagbahin sa zero"

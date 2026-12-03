@@ -59,3 +59,27 @@ def test_missing_colon():
 def test_missing_paren():
     with pytest.raises(ParseError):
         parse("isulat(1")
+
+
+def test_nodes_store_source_lines():
+    src = (
+        "himo x = 1\n"          # 1
+        "x = 2\n"               # 2
+        "isulat(x)\n"           # 3
+        "kung x > 0:\n"         # 4
+        "    samtang x < 3:\n"  # 5
+        "        x = x + 1\n"   # 6
+        "buhat f():\n"          # 7
+        "    ibalik -x\n"       # 8
+        "f()"                   # 9
+    )
+    stmts = parse(src)
+    assert stmts[0].line == 1 and stmts[0].value.line == 1
+    assert stmts[1].line == 2 and stmts[1].value.line == 2
+    assert stmts[2].line == 3 and stmts[2].expr.func.line == 3
+    assert stmts[3].line == 4 and stmts[3].cond.line == 4
+    assert stmts[3].then[0].line == 5 and stmts[3].then[0].cond.line == 5
+    assert stmts[3].then[0].body[0].line == 6
+    assert stmts[4].line == 7
+    assert stmts[4].body[0].line == 8 and stmts[4].body[0].value.line == 8
+    assert stmts[5].line == 9
