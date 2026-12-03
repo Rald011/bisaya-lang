@@ -27,19 +27,108 @@ The second command starts the REPL (type `gawas` to quit).
     kung dili:
         isulat("bakak")
 
-## Keywords
+## Language reference
+
+### Keywords
 
 | Bisaya | Meaning |
 |---|---|
 | `himo` | declare a variable |
-| `isulat(...)` | print |
-| `kung` / `kung dili` | if / else (chain with `kung dili kung`) |
+| `kung` / `kung dili` | if / else |
+| `kung dili kung` | else if |
 | `samtang` | while loop |
 | `buhat` | define a function |
-| `ibalik` | return |
+| `ibalik` | return a value (bare `ibalik` returns `wala`) |
 | `tinuod` / `bakak` | true / false |
+| `ug` / `o` / `dili` | and / or / not |
 
-Built-ins: `isulat`, `haba` (length), `numero` (to number), `teksto` (to text).
+`himo` declares and assigns in one step. A plain `=` updates a variable that
+already exists. Blocks are indented with spaces, strings use double quotes, and
+`#` starts a comment.
+
+### Operators
+
+| Operator | Use |
+|---|---|
+| `+` `-` `*` `/` `%` | arithmetic; `+` also joins when either side is text |
+| `==` `!=` `<` `>` `<=` `>=` | comparison |
+| `ug`, `o`, `dili` | logical and, or, not; `ug` and `o` short-circuit |
+| unary `-` | negate a number |
+| `=` | assign to an existing variable |
+
+From lowest to highest, precedence is `o`, `ug`, `dili`, comparisons, `+` `-`,
+`*` `/` `%`, unary `-`, then calls. Parentheses override it. Numbers are
+integers or decimals; division returns a whole number when the result is exact
+(`10 / 2` is `5`, `7 / 2` is `3.5`).
+
+### Built-ins
+
+| Name | Does |
+|---|---|
+| `isulat(...)` | print its arguments, separated by spaces |
+| `haba(teksto)` | length of a string |
+| `numero(value)` | convert to a number |
+| `teksto(value)` | convert to text |
+
+`isulat` shows `tinuod`, `bakak`, and `wala` for true, false, and no value.
+
+### Examples
+
+Declare and update a variable:
+
+    himo ngalan = "Juan"
+    himo edad = 20
+    edad = edad + 1
+    isulat(ngalan + " " + edad)   # Juan 21
+
+Branch with `kung`, `kung dili`, and `kung dili kung`:
+
+    himo grado = 85
+
+    kung grado >= 90:
+        isulat("maayo kaayo")
+    kung dili kung grado >= 80:
+        isulat("maayo")
+    kung dili:
+        isulat("kinahanglan og praktis")
+
+Loop with `samtang`:
+
+    himo i = 0
+    samtang i < 3:
+        isulat(i)
+        i = i + 1
+
+Define a function and return from it with `buhat` / `ibalik`:
+
+    buhat kuhaon(a, b):
+        ibalik a + b
+
+    isulat(kuhaon(2, 3))
+
+## How it works
+
+`bisaya/lexer.py` reads the source line by line and produces tokens for numbers,
+double-quoted strings, names, keywords, and operators. Leading spaces become
+`INDENT` and `DEDENT` tokens, blank lines and `#` comments are skipped, tabs are
+rejected, and `kung dili` is recognized as a single token.
+
+`bisaya/parser.py` is a recursive-descent parser. It walks the tokens, checks
+the required `:`, newline, and indent around blocks, and builds an AST of
+dataclasses such as `Literal`, `Binary`, `Let`, `If`, `While`, `Func`, and
+`Return`. Every node records its source line.
+
+`bisaya/interpreter.py` walks the AST with a chain of `Environment` scopes.
+Functions capture their defining environment, `ibalik` unwinds a call with a
+`ReturnSignal` exception, and the four built-ins are installed in the global
+environment at startup.
+
+Lexer, parser, and runtime errors all use the same format:
+`Sayop sa linya N: <message>`, for example
+`Sayop sa linya 2: wala nahibaw-i ang 'wala_ni'`. Runtime errors take their line
+from the AST node that failed, so errors inside blocks and functions still point
+at the right source line. A missing file prints
+`Sayop: dili makita ang file '<path>'` without a line number.
 
 ## Project layout
 
@@ -47,7 +136,7 @@ Built-ins: `isulat`, `haba` (length), `numero` (to number), `teksto` (to text).
 - `bisaya/parser.py` builds the syntax tree
 - `bisaya/interpreter.py` runs it
 - `bisaya/cli.py` is the file runner and REPL
-- `tests/` has the pytest suite (36 tests)
+- `tests/` has the pytest suite (46 tests)
 
 ## Roadmap
 
