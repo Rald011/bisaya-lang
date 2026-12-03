@@ -115,6 +115,49 @@ Define a function and return from it with `buhat` / `ibalik`:
 
     isulat(kuhaon(2, 3))
 
+## Python to Bisaya
+
+`python -m bisaya from-python file.py` reads a Python file and prints the
+Bisaya equivalent to stdout. It only translates; it does not run the result.
+
+Given this Python `countdown.py`:
+
+    n = 3
+    while n > 0:
+        print(n)
+        n = n - 1
+
+The output is:
+
+    himo n = 3
+    samtang n > 0:
+        isulat(n)
+        n = n - 1
+
+The first assignment to a name becomes `himo`; later assignments update it
+with `=`.
+
+| Python | Bisaya |
+|---|---|
+| `print(...)` | `isulat(...)` |
+| `len(...)` | `haba(...)` |
+| `int(...)`, `float(...)` | `numero(...)` |
+| `str(...)` | `teksto(...)` |
+| `True` / `False` | `tinuod` / `bakak` |
+| `and` / `or` / `not` | `ug` / `o` / `dili` |
+| `if` / `elif` / `else` | `kung` / `kung dili kung` / `kung dili` |
+| `while` | `samtang` |
+| `def` | `buhat` |
+| `return` | `ibalik` |
+
+Not supported yet: `for` loops, lists, classes, and imports. The translator
+stops at the first one with an error naming the line and the construct:
+
+    Sayop sa linya N: Wala pa suportado: for
+
+`N` is the line in the Python file. The construct is `list`, `class`, or
+`import` in the same message for the others.
+
 ## How it works
 
 `bisaya/lexer.py` reads the source line by line and produces tokens for numbers,
@@ -145,7 +188,7 @@ at the right source line. A missing file prints
 - `bisaya/parser.py` builds the syntax tree
 - `bisaya/interpreter.py` runs it
 - `bisaya/cli.py` is the file runner and REPL
-- `tests/` has the pytest suite (47 tests)
+- `tests/` has the pytest suite (53 tests)
 
 ## Roadmap
 
