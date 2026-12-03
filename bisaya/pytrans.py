@@ -112,6 +112,8 @@ class Translator:
                     isinstance(node.value, ast.Constant) and node.value.value is None):
                 return [pad + "ibalik"]
             return [pad + "ibalik " + self.expr(node.value)]
+        if isinstance(node, ast.For):
+            return self.for_stmt(node, indent)
         name = STATEMENT_NAMES.get(type(node))
         self.unsupported(name or type(node).__name__.lower(), node)
 
@@ -125,6 +127,28 @@ class Translator:
             lines.append(pad + "kung dili:")
             lines.extend(self.block(node.orelse, indent + 4))
         return lines
+
+    def for_stmt(self, node, indent):
+        call = node.iter
+        if not isinstance(node.target, ast.Name):
+            self.unsupported("for", node)
+        if (not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name)
+                or call.func.id != "range" or call.keywords
+                or any(isinstance(a, ast.Starred) for a in call.args)
+                or len(call.args) not in (1, 2)):
+            self.unsupported("for", node)
+        self.check_name(node.target.id, node.target)
+        start = "0" if len(call.args) == 1 else self.expr(call.args[0])
+        # 'hangtod' is inclusive, Python's range end is exclusive.
+        end = call.args[-1]
+        if isinstance(end, ast.Constant) and type(end.value) is int:
+            end_text = str(end.value - 1)
+        else:
+            end_text = f"({self.expr(end)} - 1)"
+        self.scopes[-1].add(node.target.id)
+        pad = " " * indent
+        return ([f"{pad}para {node.target.id} gikan {start} hangtod {end_text}:"]
+                + self.block(node.body, indent + 4))
 
     def function(self, node, indent):
         if node.decorator_list:

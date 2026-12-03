@@ -68,10 +68,32 @@ def test_keyword_and_builtin_mapping():
     )
 
 
-def test_unsupported_for_reports_line():
+def test_translate_range_literal_matches_python():
+    source = "for i in range(1, 4):\n    print(i)\n"
+    expected = io.StringIO()
+    with redirect_stdout(expected):
+        exec(compile(source, "<test>", "exec"), {})
+    translated = translate(source)
+    assert translated == "para i gikan 1 hangtod 3:\n    isulat(i)\n"
+    assert run_bisaya(translated) == expected.getvalue().splitlines()
+
+
+def test_translate_range_single_argument():
+    translated = translate("n = 3\nfor i in range(n):\n    print(i)\n")
+    assert translated == "himo n = 3\npara i gikan 0 hangtod (n - 1):\n    isulat(i)\n"
+    assert run_bisaya(translated) == ["0", "1", "2"]
+
+
+def test_unsupported_range_step_reports_line():
     with pytest.raises(TranslateError) as e:
-        translate("x = 1\nfor i in range(3):\n    print(i)\n")
+        translate("x = 1\nfor i in range(0, 10, 2):\n    print(i)\n")
     assert str(e.value) == "Sayop sa linya 2: Wala pa suportado: for"
+
+
+def test_unsupported_for_over_list_reports_line():
+    with pytest.raises(TranslateError) as e:
+        translate("for i in [1, 2]:\n    print(i)\n")
+    assert str(e.value) == "Sayop sa linya 1: Wala pa suportado: for"
 
 
 def test_unsupported_list_reports_line():
