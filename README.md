@@ -6,13 +6,22 @@ A small programming language with Bisaya (Cebuano) keywords, written in Python.
 It has a lexer, recursive-descent parser and tree-walking interpreter, with
 error messages in Bisaya.
 
-## Quick start
+## Quickstart
+
+Here is the whole of `examples/hello.bis`:
+
+    isulat("Maayong buntag, kalibutan!")
+
+Run it:
 
     python -m bisaya run examples/hello.bis
-    python -m bisaya
-    python -m pytest
 
-The second command starts the REPL (type `gawas` to quit).
+Expected output:
+
+    Maayong buntag, kalibutan!
+
+`python -m bisaya` starts the REPL (type `gawas` to quit), and
+`python -m pytest` runs the test suite.
 
 ## Example
 
@@ -136,7 +145,7 @@ at the right source line. A missing file prints
 - `bisaya/parser.py` builds the syntax tree
 - `bisaya/interpreter.py` runs it
 - `bisaya/cli.py` is the file runner and REPL
-- `tests/` has the pytest suite (46 tests)
+- `tests/` has the pytest suite (47 tests)
 
 ## Roadmap
 
