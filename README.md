@@ -46,6 +46,7 @@ Expected output:
 | `kung` / `kung dili` | if / else |
 | `kung dili kung` | else if |
 | `samtang` | while loop |
+| `para` / `gikan` / `hangtod` | for loop; `para i gikan 1 hangtod 5:` counts 1 through 5 |
 | `buhat` | define a function |
 | `ibalik` | return a value (bare `ibalik` returns `wala`) |
 | `tinuod` / `bakak` | true / false |
@@ -107,6 +108,19 @@ Loop with `samtang`:
     samtang i < 3:
         isulat(i)
         i = i + 1
+
+Loop a fixed range with `para ... gikan ... hangtod ...` (both bounds included):
+
+    para i gikan 1 hangtod 5:
+        isulat(i)
+
+Output:
+
+    1
+    2
+    3
+    4
+    5
 
 Define a function and return from it with `buhat` / `ibalik`:
 
@@ -188,11 +202,11 @@ at the right source line. A missing file prints
 - `bisaya/parser.py` builds the syntax tree
 - `bisaya/interpreter.py` runs it
 - `bisaya/cli.py` is the file runner and REPL
-- `tests/` has the pytest suite (53 tests)
+- `tests/` has the pytest suite (57 tests)
 
 ## Roadmap
 
-- `para` loops and lists
+- lists
 - more built-ins
 - web playground
 
