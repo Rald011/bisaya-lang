@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ceb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bisaya-lang Playground</title>
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--card:#f4f4f5;--line:#d4d4d8;--accent:#2563eb}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1115;--fg:#e5e7eb;--card:#1a1d24;--line:#2d313a;--accent:#60a5fa}
+}
+body{margin:0;padding:16px;background:var(--bg);color:var(--fg);
+  font-family:system-ui,sans-serif;max-width:720px;margin-inline:auto}
+a{color:var(--accent)}
+h1{font-size:1.4rem;margin:0 0 4px}
+p{margin:4px 0 12px;opacity:.85}
+select,button,textarea,pre{box-sizing:border-box;width:100%;border:1px solid var(--line);
+  border-radius:8px;background:var(--card);color:var(--fg);font-size:1rem}
+select{padding:10px;margin-bottom:8px}
+textarea{min-height:240px;padding:10px;font-family:ui-monospace,monospace;
+  font-size:.95rem;resize:vertical;tab-size:4}
+button{margin:8px 0;padding:12px;background:var(--accent);color:#fff;
+  border:none;font-weight:600}
+button:disabled{opacity:.5}
+pre{min-height:80px;padding:10px;margin:0;white-space:pre-wrap;
+  font-family:ui-monospace,monospace;overflow-x:auto}
+</style>
+</head>
+<body>
+<h1>Bisaya-lang Playground</h1>
+<p>A programming language with Bisaya keywords.
+<a href="https://github.com/Rald011/bisaya-lang">Source on GitHub</a></p>
+<select id="ex"></select>
+<textarea id="code" spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+<button id="run" disabled>Nag-load...</button>
+<pre id="out">Gi-andam ang interpreter...</pre>
+<p><small>Tip: ayaw og infinite loop, mag-freeze ang page.</small></p>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+var EXAMPLES = {
+  "Maayong buntag": [
+    'himo ngalan = "Juan"',
+    'isulat("Maayong buntag, " + ngalan)',
+    '',
+    'himo i = 0',
+    'samtang i < 3:',
+    '    isulat(i)',
+    '    i = i + 1'
+  ].join("\n"),
+  "Factorial": [
+    'buhat fact(n):',
+    '    kung n <= 1:',
+    '        ibalik 1',
+    '    ibalik n * fact(n - 1)',
+    '',
+    'isulat("5! = " + fact(5))'
+  ].join("\n"),
+  "FizzBuzz": [
+    'himo i = 1',
+    'samtang i <= 15:',
+    '    kung i % 15 == 0:',
+    '        isulat("FizzBuzz")',
+    '    kung dili kung i % 3 == 0:',
+    '        isulat("Fizz")',
+    '    kung dili kung i % 5 == 0:',
+    '        isulat("Buzz")',
+    '    kung dili:',
+    '        isulat(i)',
+    '    i = i + 1'
+  ].join("\n")
+};
+
+var codeEl = document.getElementById("code");
+var outEl = document.getElementById("out");
+var runBtn = document.getElementById("run");
+var sel = document.getElementById("ex");
+var py = null;
+
+Object.keys(EXAMPLES).forEach(function (name) {
+  var o = document.createElement("option");
+  o.textContent = name;
+  sel.appendChild(o);
+});
+function loadExample() { codeEl.value = EXAMPLES[sel.value]; }
+sel.addEventListener("change", loadExample);
+loadExample();
+
+var RUNNER = [
+  "import sys",
+  "sys.path.insert(0, '/')",
+  "from bisaya.interpreter import Interpreter, BisayaError",
+  "from bisaya.lexer import LexError",
+  "from bisaya.parser import ParseError",
+  "def run_bisaya(src):",
+  "    out = []",
+  "    try:",
+  "        Interpreter(out=out.append).run(src)",
+  "    except (LexError, ParseError, BisayaError) as e:",
+  "        out.append(str(e))",
+  "    return chr(10).join(out)"
+].join("\n");
+
+async function init() {
+  try {
+    py = await loadPyodide();
+    py.FS.mkdir("/bisaya");
+    var files = ["__init__.py", "lexer.py", "parser.py", "interpreter.py"];
+    for (var i = 0; i < files.length; i++) {
+      var res = await fetch("bisaya/" + files[i]);
+      if (!res.ok) throw new Error("dili makuha ang " + files[i]);
+      py.FS.writeFile("/bisaya/" + files[i], await res.text());
+    }
+    py.runPython(RUNNER);
+    runBtn.disabled = false;
+    runBtn.textContent = "Padagana";
+    outEl.textContent = "Andam na. Pindota ang Padagana.";
+  } catch (e) {
+    outEl.textContent = "Sayop sa pag-load: " + e;
+  }
+}
+
+runBtn.addEventListener("click", function () {
+  var run = py.globals.get("run_bisaya");
+  var result = run(codeEl.value);
+  run.destroy();
+  outEl.textContent = result || "(walay output)";
+});
+
+init();
+</script>
+</body>
+</html>
