@@ -58,6 +58,28 @@ def test_while():
     assert run(src) == ["0", "1", "2"]
 
 
+def test_for_counts_inclusive():
+    src = "para i gikan 1 hangtod 3:\n    isulat(i)"
+    assert run(src) == ["1", "2", "3"]
+
+
+def test_for_empty_range():
+    src = "para i gikan 3 hangtod 1:\n    isulat(i)"
+    assert run(src) == []
+
+
+def test_for_inside_function():
+    src = ("buhat ihap():\n    para i gikan 1 hangtod 2:\n        isulat(i)\n"
+           "ihap()")
+    assert run(src) == ["1", "2"]
+
+
+def test_for_bounds_must_be_numbers():
+    with pytest.raises(BisayaError) as e:
+        run('para i gikan "a" hangtod 3:\n    isulat(i)')
+    assert str(e.value) == "Sayop sa linya 1: numero ra ang puwede sa 'para'"
+
+
 def test_if_else():
     src = 'kung 1 > 2:\n    isulat("a")\nkung dili:\n    isulat("b")'
     assert run(src) == ["b"]

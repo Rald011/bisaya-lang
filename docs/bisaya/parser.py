@@ -68,6 +68,14 @@ class While:
     line: int = field(default=0, compare=False)
 
 @dataclass
+class For:
+    name: str
+    start: object
+    end: object
+    body: list
+    line: int = field(default=0, compare=False)
+
+@dataclass
 class Func:
     name: str
     params: list
@@ -138,6 +146,14 @@ class Parser:
         if tok:
             cond = self.expression()
             return While(cond, self.block(), tok.line)
+        tok = self.match("PARA")
+        if tok:
+            name = self.expect("NAME", "kinahanglan ug ngalan human sa 'para'").value
+            self.expect("GIKAN", "kinahanglan ang 'gikan'")
+            start = self.expression()
+            self.expect("HANGTOD", "kinahanglan ang 'hangtod'")
+            end = self.expression()
+            return For(name, start, end, self.block(), tok.line)
         tok = self.match("BUHAT")
         if tok:
             name = self.expect("NAME", "kinahanglan ug ngalan sa function").value

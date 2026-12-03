@@ -1,6 +1,6 @@
 import operator
 from .parser import (parse, Literal, Var, Unary, Binary, Call, Let, Assign,
-                     ExprStmt, If, While, Func, Return)
+                     ExprStmt, If, While, For, Func, Return)
 
 
 class BisayaError(Exception):
@@ -136,6 +136,16 @@ class Interpreter:
         elif isinstance(node, While):
             while self.eval(node.cond, env):
                 self.exec_block(node.body, env)
+        elif isinstance(node, For):
+            start = self.eval(node.start, env)
+            end = self.eval(node.end, env)
+            if not (is_num(start) and is_num(end)):
+                raise BisayaError("numero ra ang puwede sa 'para'")
+            i = start
+            while i <= end:
+                env.define(node.name, i)
+                self.exec_block(node.body, env)
+                i += 1
         elif isinstance(node, Func):
             env.define(node.name, Function(node.name, node.params, node.body, env))
         elif isinstance(node, Return):

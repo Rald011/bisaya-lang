@@ -17,6 +17,7 @@ class Token:
 
 KEYWORDS = {
     "himo": "HIMO", "kung": "KUNG", "samtang": "SAMTANG",
+    "para": "PARA", "gikan": "GIKAN", "hangtod": "HANGTOD",
     "buhat": "BUHAT", "ibalik": "IBALIK",
     "tinuod": "TINUOD", "bakak": "BAKAK",
     "ug": "UG", "o": "O", "dili": "DILI",
