@@ -135,6 +135,8 @@ class Interpreter:
             return env.get(node.name)
         if isinstance(node, Unary):
             v = self.eval(node.operand, env)
+            if node.op == "dili":
+                return not v
             if not is_num(v):
                 raise BisayaError("numero ra ang puwede nga negatibo")
             return -v
@@ -146,6 +148,10 @@ class Interpreter:
 
     def binary(self, node, env):
         a = self.eval(node.left, env)
+        if node.op == "UG":
+            return self.eval(node.right, env) if a else a
+        if node.op == "O":
+            return a if a else self.eval(node.right, env)
         b = self.eval(node.right, env)
         op = node.op
         if op == "==":

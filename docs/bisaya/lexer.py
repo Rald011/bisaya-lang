@@ -19,6 +19,7 @@ KEYWORDS = {
     "himo": "HIMO", "kung": "KUNG", "samtang": "SAMTANG",
     "buhat": "BUHAT", "ibalik": "IBALIK",
     "tinuod": "TINUOD", "bakak": "BAKAK",
+    "ug": "UG", "o": "O", "dili": "DILI",
 }
 
 TOKEN_RE = re.compile(r'''

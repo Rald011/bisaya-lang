@@ -20,6 +20,11 @@ def test_kung_dili():
     assert types("kung dili:") == ["KUNG_DILI", ":", "NEWLINE", "EOF"]
 
 
+def test_logical_keywords():
+    assert types("a ug b o dili c") == [
+        "NAME", "UG", "NAME", "O", "DILI", "NAME", "NEWLINE", "EOF"]
+
+
 def test_booleans():
     assert types("tinuod bakak")[:2] == ["TINUOD", "BAKAK"]
 

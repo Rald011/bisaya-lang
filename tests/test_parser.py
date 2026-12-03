@@ -20,6 +20,17 @@ def test_parens():
         Binary("*", Binary("+", Literal(1), Literal(2)), Literal(3)))]
 
 
+def test_logical_precedence():
+    assert parse("tinuod o bakak ug dili tinuod") == [ExprStmt(
+        Binary("O", Literal(True),
+               Binary("UG", Literal(False), Unary("dili", Literal(True)))))]
+
+
+def test_not_binds_tighter_than_comparison():
+    assert parse("dili 1 == 2") == [ExprStmt(
+        Unary("dili", Binary("==", Literal(1), Literal(2))))]
+
+
 def test_call():
     assert parse('isulat("hi")') == [ExprStmt(Call(Var("isulat"), [Literal("hi")]))]
 

@@ -158,7 +158,7 @@ class Parser:
         return If(cond, then, other)
 
     def expression(self):
-        return self.comparison()
+        return self.logic_or()
 
     def binary(self, sub, ops):
         left = sub()
@@ -166,6 +166,17 @@ class Parser:
             op = self.advance().type
             left = Binary(op, left, sub())
         return left
+
+    def logic_or(self):
+        return self.binary(self.logic_and, ("O",))
+
+    def logic_and(self):
+        return self.binary(self.not_, ("UG",))
+
+    def not_(self):
+        if self.match("DILI"):
+            return Unary("dili", self.not_())
+        return self.comparison()
 
     def comparison(self):
         return self.binary(self.term, ("==", "!=", "<", ">", "<=", ">="))

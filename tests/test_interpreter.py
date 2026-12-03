@@ -31,6 +31,24 @@ def test_booleans():
     assert run("isulat(1 < 2)") == ["tinuod"]
 
 
+def test_logical_operators():
+    assert run("isulat(tinuod ug bakak)") == ["bakak"]
+    assert run("isulat(tinuod o bakak)") == ["tinuod"]
+    assert run("isulat(dili bakak)") == ["tinuod"]
+    assert run("isulat(dili 1 > 2)") == ["tinuod"]
+
+
+def test_logical_short_circuit():
+    assert run("isulat(bakak ug haba(1))") == ["bakak"]
+    assert run("isulat(tinuod o haba(1))") == ["tinuod"]
+
+
+def test_logical_condition():
+    src = ("himo x = 3\nkung x > 1 ug x < 5:\n    isulat(\"sulod\")\n"
+           "kung dili:\n    isulat(\"gawas\")")
+    assert run(src) == ["sulod"]
+
+
 def test_variables():
     assert run("himo x = 2\nx = x + 1\nisulat(x)") == ["3"]
 
