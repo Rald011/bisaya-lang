@@ -1,0 +1,15 @@
+himo ngalan = "Juan"
+isulat("Maayong buntag, " + ngalan)
+
+himo i = 0
+samtang i < 3:
+    isulat(i)
+    i = i + 1
+
+buhat kuhaon(a, b):
+    ibalik a + b
+
+kung kuhaon(2, 3) == 5:
+    isulat("tinuod")
+kung dili:
+    isulat("bakak")
