@@ -1,3 +1,5 @@
+[![tests](https://github.com/Rald011/bisaya-lang/actions/workflows/tests.yml/badge.svg)](https://github.com/Rald011/bisaya-lang/actions/workflows/tests.yml)
+
 # bisaya-lang
 
 A small programming language with Bisaya (Cebuano) keywords, written in Python.
