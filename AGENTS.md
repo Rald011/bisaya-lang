@@ -18,9 +18,9 @@
 - Start the REPL: `python -m bisaya`
 - Run the tests in `tests/`: `python -m pytest`
 
-## Planned work
+## Playground
 
-- A web playground using Pyodide served from `docs/` on GitHub Pages is planned, not built.
+- A web playground using Pyodide is built and served from `docs/` on GitHub Pages at rald011.github.io/bisaya-lang.
 
 ## Agent rules
 
