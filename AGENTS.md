@@ -1,0 +1,27 @@
+# Project guidance
+
+## Project
+
+- Bisaya Lang is a small programming language with Bisaya (Cebuano) keywords, written in Python.
+- It has a lexer, a recursive-descent parser, and a tree-walking interpreter.
+
+## Pipeline
+
+- Lexer: `bisaya/lexer.py` turns source into tokens and handles indentation.
+- Parser: `bisaya/parser.py` builds the syntax tree.
+- Interpreter: `bisaya/interpreter.py` executes the syntax tree.
+- CLI: `bisaya/cli.py` provides the file runner and REPL through `bisaya/__main__.py`.
+
+## Commands
+
+- Run a file: `python -m bisaya run examples/hello.bis`
+- Start the REPL: `python -m bisaya`
+- Run the tests in `tests/`: `python -m pytest`
+
+## Planned work
+
+- A web playground using Pyodide served from `docs/` on GitHub Pages is planned, not built.
+
+## Agent rules
+
+- This is a Python repository. Never load web UI skills.
