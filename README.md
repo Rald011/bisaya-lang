@@ -214,3 +214,7 @@ at the right source line. A missing file prints
 ## Try it online
 
 Live playground: https://rald011.github.io/bisaya-lang/
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).
