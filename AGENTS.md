@@ -23,6 +23,7 @@
 ## Playground
 
 - A web playground using Pyodide is built and served from `docs/` on GitHub Pages at rald011.github.io/bisaya-lang.
+- After changing `bisaya/__init__.py`, `bisaya/lexer.py`, `bisaya/parser.py`, or `bisaya/interpreter.py`, run `sh sync-docs.sh` and commit `docs/bisaya` with the change. README-only edits do not need this.
 
 ## Agent rules
 
