@@ -161,16 +161,18 @@ with `=`.
 | `and` / `or` / `not` | `ug` / `o` / `dili` |
 | `if` / `elif` / `else` | `kung` / `kung dili kung` / `kung dili` |
 | `while` | `samtang` |
+| `for i in range(...)` | `para i gikan ... hangtod ...` (one arg starts at `0`; `hangtod` is inclusive, so `stop` becomes `stop - 1`) |
 | `def` | `buhat` |
 | `return` | `ibalik` |
 
-Not supported yet: `for` loops, lists, classes, and imports. The translator
+Not supported yet: `for` loops over non-`range` iterables (such as a list)
+and `range(...)` with a step, plus lists, classes, and imports. The translator
 stops at the first one with an error naming the line and the construct:
 
     Sayop sa linya N: Wala pa suportado: for
 
-`N` is the line in the Python file. The construct is `list`, `class`, or
-`import` in the same message for the others.
+`N` is the line in the Python file. The message names the construct: `for` for
+an unsupported `for` loop, and `list`, `class`, or `import` for the others.
 
 ## How it works
 
