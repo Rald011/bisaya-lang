@@ -210,7 +210,6 @@ at the right source line. A missing file prints
 
 - lists
 - more built-ins
-- web playground
 
 ## Try it online
 
