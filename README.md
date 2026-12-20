@@ -217,4 +217,6 @@ Live playground: https://rald011.github.io/bisaya-lang/
 
 ## License
 
+Copyright 2026 Rald011.
+
 Apache License 2.0. See [LICENSE](LICENSE).
