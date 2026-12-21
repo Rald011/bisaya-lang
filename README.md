@@ -206,6 +206,7 @@ at the right source line. A missing file prints
 - `bisaya/parser.py` builds the syntax tree
 - `bisaya/interpreter.py` runs it
 - `bisaya/cli.py` is the file runner and REPL
+- `bisaya/pytrans.py` translates Python to Bisaya
 - `tests/` has the pytest suite (60 tests)
 
 ## Roadmap
