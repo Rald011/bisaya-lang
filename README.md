@@ -8,6 +8,8 @@ error messages in Bisaya.
 
 ## Quickstart
 
+Tested in CI with Python 3.11.
+
 Here is the whole of `examples/hello.bis`:
 
     isulat("Maayong buntag, kalibutan!")
